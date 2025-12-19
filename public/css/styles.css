@@ -1,0 +1,416 @@
+/* ============================================
+   ESTILOS GENERALES
+   ============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #2c3e50;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============================================
+   HEADER: ZONA 1
+   Logo + Menú en la misma línea horizontal
+   ============================================ */
+header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-bottom: 4px solid #f39c12;
+}
+
+.header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Logo + Nombre (izquierda) */
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo-section .logo {
+    height: 60px;
+    width: auto;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+    transition: transform 0.3s ease;
+}
+
+.logo-section .logo:hover {
+    transform: scale(1.05);
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-text h1 {
+    font-size: 1.5em;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    letter-spacing: 0.5px;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.logo-text .subtitle {
+    font-size: 0.9em;
+    font-weight: 300;
+    opacity: 0.95;
+    margin: 0;
+}
+
+/* ============================================
+   NAVEGACIÓN (derecha del header)
+   ============================================ */
+.main-nav ul {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+}
+
+.main-nav li {
+    position: relative;
+}
+
+.main-nav a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    border-radius: 6px;
+    font-size: 0.95em;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+    background-color: rgba(243, 156, 18, 0.25);
+    color: #f39c12;
+}
+
+/* Dropdown - Mejorado para hover más estable */
+.dropdown {
+    position: relative;
+}
+
+.dropdown::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: transparent;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    min-width: 250px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    z-index: 1000;
+    top: calc(100% + 5px);
+    left: 0;
+    border-radius: 8px;
+    border-top: 3px solid #f39c12;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.dropdown-content a {
+    padding: 12px 20px;
+    border-left: 3px solid transparent;
+    transition: all 0.3s ease;
+    border-radius: 0;
+}
+
+.dropdown-content a:hover {
+    border-left-color: #f39c12;
+    padding-left: 24px;
+    background-color: rgba(243, 156, 18, 0.15);
+}
+
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* ============================================
+   CONTENIDO PRINCIPAL: ZONA 2
+   Centrado con ancho máximo
+   ============================================ */
+.main-content {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 60px 40px;
+}
+
+/* Hero / Bienvenida */
+.hero-section {
+    background: white;
+    padding: 50px 40px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeInUp 0.6s ease;
+}
+
+.hero-section h2 {
+    color: #1e3c72;
+    font-size: 2.4em;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+}
+
+.hero-section p {
+    font-size: 1.15em;
+    color: #666;
+    margin: 0;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   TARJETAS: Grid de 3 columnas simétricas
+   ============================================ */
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    animation: fadeInUp 0.8s ease;
+}
+
+.card {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 32px 28px;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    position: relative;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #1e3c72 0%, #f39c12 100%);
+    border-radius: 12px 12px 0 0;
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+}
+
+.card:hover::before {
+    transform: scaleX(1);
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(30, 60, 114, 0.2);
+    border-color: #1e3c72;
+}
+
+.card-icon {
+    font-size: 2.5em;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.card h3 {
+    color: #1e3c72;
+    font-size: 1.5em;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f39c12;
+}
+
+.card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+}
+
+.card ul li {
+    padding: 10px 0;
+    text-align: center;
+}
+
+.card ul li a {
+    color: #555;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    display: inline-block;
+    position: relative;
+    padding: 8px 16px;
+    border-radius: 6px;
+}
+
+.card ul li a:hover {
+    color: #1e3c72;
+    background-color: rgba(30, 60, 114, 0.08);
+    transform: scale(1.05);
+}
+
+/* ============================================
+   FOOTER: ZONA 3
+   Ancho completo e integrado
+   ============================================ */
+footer {
+    background: linear-gradient(135deg, #2c3e50 0%, #1e3c72 100%);
+    color: white;
+    text-align: center;
+    padding: 20px 0;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+    border-top: 3px solid #f39c12;
+    margin-top: auto;
+}
+
+footer p {
+    font-size: 0.95em;
+    opacity: 0.95;
+    margin: 0;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 992px) {
+    .cards-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        height: auto;
+        padding: 20px;
+        gap: 20px;
+    }
+    
+    .logo-section {
+        gap: 15px;
+    }
+    
+    .logo-section .logo {
+        height: 50px;
+    }
+    
+    .logo-text h1 {
+        font-size: 1.2em;
+    }
+    
+    .logo-text .subtitle {
+        font-size: 0.85em;
+    }
+    
+    .main-nav ul {
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+    }
+    
+    .main-nav a {
+        text-align: center;
+    }
+    
+    .dropdown-content {
+        position: static;
+        box-shadow: none;
+        border-radius: 0;
+        margin-top: 4px;
+    }
+    
+    .main-content {
+        padding: 40px 20px;
+    }
+    
+    .hero-section {
+        padding: 30px 20px;
+        margin-bottom: 30px;
+    }
+    
+    .hero-section h2 {
+        font-size: 1.8em;
+    }
+    
+    .hero-section p {
+        font-size: 1em;
+    }
+    
+    .cards-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+@media print {
+    .main-nav,
+    footer,
+    .form-actions,
+    .btn-search {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .main-content {
+        max-width: 100%;
+    }
+}

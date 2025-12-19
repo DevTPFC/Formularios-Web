@@ -1,0 +1,168 @@
+const axios = require('axios');
+const msal = require('@azure/msal-node');
+
+// Configuración para autenticación con Azure AD (Microsoft Graph)
+async function obtenerTokenMicrosoftGraph() {
+    // Verificar si tenemos las credenciales de Azure AD
+    if (!process.env.AZURE_TENANT_ID || !process.env.AZURE_CLIENT_ID || !process.env.AZURE_CLIENT_SECRET) {
+        throw new Error('Faltan credenciales de Azure AD. Consulta SHAREPOINT-SETUP-GUIDE.md para configurar.');
+    }
+
+    const config = {
+        auth: {
+            clientId: process.env.AZURE_CLIENT_ID,
+            authority: `https://login.microsoftonline.com/${process.env.AZURE_TENANT_ID}`,
+            clientSecret: process.env.AZURE_CLIENT_SECRET,
+        }
+    };
+
+    const cca = new msal.ConfidentialClientApplication(config);
+
+    const clientCredentialRequest = {
+        scopes: ['https://graph.microsoft.com/.default'],
+    };
+
+    try {
+        const response = await cca.acquireTokenByClientCredential(clientCredentialRequest);
+        return response.accessToken;
+    } catch (error) {
+        console.error('Error obteniendo token de Microsoft Graph:', error);
+        throw new Error('No se pudo autenticar con Microsoft Graph: ' + error.message);
+    }
+}
+
+async function guardarEnSharePoint(datos) {
+    try {
+        console.log('=== INICIO: Guardando en SharePoint ===');
+        console.log('Datos recibidos:', JSON.stringify(datos, null, 2));
+        
+        // Obtener token de acceso de Microsoft Graph
+        const accessToken = await obtenerTokenMicrosoftGraph();
+        
+        // IDs de SharePoint
+        const siteId = process.env.SHAREPOINT_SITE_ID;
+        const listId = process.env.SHAREPOINT_LIST_ID;
+        
+        if (!siteId || !listId) {
+            throw new Error('Falta SHAREPOINT_SITE_ID o SHAREPOINT_LIST_ID en .env');
+        }
+        
+        // Verificar duplicados - buscar todas las evaluaciones del empleado y filtrar por año en código
+        const añoActual = new Date().getFullYear();
+        const filterUrl = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/${listId}/items?$expand=fields&$filter=fields/CodigoEmpleado eq '${datos.codigoEmpleado}'`;
+        
+        console.log('Verificando duplicados para:', datos.codigoEmpleado, 'en año:', añoActual);
+        
+        try {
+            const checkResponse = await axios.get(filterUrl, {
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (checkResponse.data.value && checkResponse.data.value.length > 0) {
+                // Filtrar por año en el código
+                const evaluacionesEsteAño = checkResponse.data.value.filter(item => {
+                    if (item.fields && item.fields.FechaEvaluacion) {
+                        const fechaEval = new Date(item.fields.FechaEvaluacion);
+                        return fechaEval.getFullYear() === añoActual;
+                    }
+                    return false;
+                });
+                
+                if (evaluacionesEsteAño.length > 0) {
+                    const existente = evaluacionesEsteAño[0];
+                    console.log(`⚠️ Ya existe una evaluación para ${datos.codigoEmpleado} en ${añoActual} (ID: ${existente.id})`);
+                    throw new Error(`Ya existe una evaluación para el empleado ${datos.nombreEmpleado} en el año ${añoActual}. Por favor edite la evaluación existente o elimínela antes de crear una nueva.`);
+                }
+            }
+            console.log('✓ No se encontraron duplicados');
+        } catch (error) {
+            if (error.message.includes('Ya existe una evaluación')) {
+                throw error;
+            }
+            // Si falla la búsqueda por otro motivo, continuar
+            console.log('⚠️ Error verificando duplicados (se continuará):', error.message);
+        }
+        
+        // Calcular puntaje total
+        const puntajeTotal = [
+            datos.conocimientoPuesto, datos.confiabilidad, datos.entregaOportuna, datos.confidencialidad,
+            datos.responsabilidad, datos.actitudServicio, datos.comunicacion, datos.innovacion,
+            datos.disciplina, datos.trato, datos.utilizaEPP, datos.cuidaHerramientas
+        ].reduce((sum, val) => sum + (parseInt(val) || 0), 0);
+        
+        console.log('Puntaje total calculado:', puntajeTotal);
+        
+        // Debug detallado de conversión
+        console.log('\n=== CONVERSIÓN DE DATOS ===');
+        console.log('conocimientoPuesto original:', datos.conocimientoPuesto, 'tipo:', typeof datos.conocimientoPuesto);
+        console.log('parseInt(conocimientoPuesto):', parseInt(datos.conocimientoPuesto));
+        console.log('Resultado final:', parseInt(datos.conocimientoPuesto) || 0);
+        
+        // Preparar datos para Microsoft Graph (usando nombres exactos de columnas SharePoint)
+        const graphData = {
+            fields: {
+                // Campo obligatorio Title con año
+                Title: datos.nombreEmpleado ? `Evaluación ${añoActual} - ${datos.nombreEmpleado}` : `Evaluación ${añoActual}`,
+                
+                // Datos del empleado
+                CodigoEmpleado: datos.codigoEmpleado || '',
+                NombreEmpleado: datos.nombreEmpleado || '',
+                Departamento: datos.departamento || '',
+                PuestoActual: datos.puestoActual || '',
+                FechaIngreso: datos.fechaIngreso || '',
+                NombreSupervisor: datos.nombreSupervisor || '',
+                
+                // 12 Factores de evaluación (todos son números)
+                ConocimientoPuesto: parseInt(datos.conocimientoPuesto) || 0,
+                Confiabilidad: parseInt(datos.confiabilidad) || 0,
+                EntregaOportuna: parseInt(datos.entregaOportuna) || 0,
+                Confidencialidad: parseInt(datos.confidencialidad) || 0,
+                Responsabilidad: parseInt(datos.responsabilidad) || 0,
+                ActitudServicio: parseInt(datos.actitudServicio) || 0,
+                Comunicacion: parseInt(datos.comunicacion) || 0,
+                Innovacion: parseInt(datos.innovacion) || 0,
+                Disciplina: parseInt(datos.disciplina) || 0,
+                Trato: parseInt(datos.trato) || 0,
+                UtilizaEPP: parseInt(datos.utilizaEPP) || 0,
+                CuidaHerramientas: parseInt(datos.cuidaHerramientas) || 0,
+                
+                // Puntaje total y observaciones
+                PuntajeTotal: parseInt(datos.puntajeTotal) || puntajeTotal,
+                Resumen: datos.resumen || '',
+                AccionesCapacitacion: datos.accionesCapacitacion || '',
+                
+                // Fecha de evaluación (campo tipo Date)
+                FechaEvaluacion: new Date().toISOString()
+            }
+        };
+        
+        console.log('Datos preparados para SharePoint:', JSON.stringify(graphData, null, 2));
+        
+        // Guardar en SharePoint usando Microsoft Graph API
+        const graphUrl = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/${listId}/items`;
+        const response = await axios.post(graphUrl, graphData, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        console.log('✓ Evaluación guardada en SharePoint exitosamente - ID:', response.data.id);
+        return {
+            success: true,
+            id: response.data.id,
+            message: 'Evaluación guardada exitosamente en SharePoint'
+        };
+        
+    } catch (error) {
+        console.error('Error guardando en SharePoint:', error.response?.data || error.message);
+        throw new Error('No se pudo guardar en SharePoint: ' + (error.response?.data?.error?.message || error.message));
+    }
+}
+
+module.exports = {
+    guardarEnSharePoint
+};

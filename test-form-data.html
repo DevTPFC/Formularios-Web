@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Form Data Capture</title>
+</head>
+<body>
+    <h1>Test de captura de datos</h1>
+    
+    <input type="number" name="conocimientoPuesto" id="test1" value="3">
+    <input type="text" id="puestoActual" value="Gerente">
+    
+    <button onclick="testCapture()">Probar Captura</button>
+    
+    <pre id="output"></pre>
+    
+    <script>
+        function testCapture() {
+            const data = {
+                metodo1: document.querySelector('input[name="conocimientoPuesto"]').value,
+                metodo2: document.getElementById('test1').value,
+                metodo3: document.querySelector('input[name="conocimientoPuesto"]'),
+                puestoActual: document.getElementById('puestoActual').value
+            };
+            
+            document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+            console.log('Datos capturados:', data);
+        }
+    </script>
+</body>
+</html>

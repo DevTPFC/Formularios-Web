@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Periodo de Prueba - Tropical Paradise Fruits Co.</title>
+    <link rel="stylesheet" href="../css/styles.css?v=20251219">
+    <link rel="stylesheet" href="../css/evaluacion.css?v=20251219">
+</head>
+<body>
+    <!-- HEADER: Mismo diseño que index.html -->
+    <header>
+        <div class="header-container">
+            <div class="logo-section">
+                <img src="../img/logo.png" alt="Tropical Paradise Fruits Co." class="logo">
+                <div class="logo-text">
+                    <h1>TROPICAL PARADISE FRUITS CO.</h1>
+                    <p class="subtitle">Sistema de Formularios</p>
+                </div>
+            </div>
+            
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="../index.html">Inicio</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropbtn active">Recursos Humanos</a>
+                        <div class="dropdown-content">
+                            <a href="evaluacion-periodo-prueba.html" class="active">Evaluación Periodo de Prueba</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: Centrado con ancho máximo -->
+    <main class="form-main-content">
+        <div class="form-header">
+            <div class="form-logo">
+                <h2>TROPICAL</h2>
+                <p class="paradise">PARADISE FRUITS CO.</p>
+            </div>
+            <div class="form-info">
+                <div class="form-code">RE-RH-004</div>
+                <div class="form-version">V.02</div>
+                <div class="form-title">EVALUACIÓN PERIODO DE PRUEBA</div>
+                <div class="form-emission">
+                    <span>Emisión N° 3</span>                     
+                </div>
+            </div>
+        </div>
+
+        <form id="formEvaluacion" class="evaluation-form">
+            <!-- Sección 1: Datos Generales -->
+            <section class="form-section">
+                <h3 class="section-title">1. Datos Generales</h3>
+                
+                <div class="search-container">
+                    <label for="codigoEmpleado">Código de Empleado:</label>
+                    <div class="input-with-button">
+                        <input type="text" id="codigoEmpleado" name="codigoEmpleado" required>
+                        <button type="button" id="btnBuscar" class="btn-search">Buscar</button>
+                    </div>
+                    <span id="loadingMsg" class="loading-msg" style="display:none;">Buscando...</span>
+                    <span id="errorMsg" class="error-msg" style="display:none;"></span>
+                </div>
+
+                <div class="form-row">
+                    <label for="nombreEmpleado">Nombre del Evaluado:</label>
+                    <input type="text" id="nombreEmpleado" name="nombreEmpleado" readonly>
+                </div>
+
+                <div class="form-row">
+                    <label for="fechaIngreso">Fecha de Ingreso:</label>
+                    <input type="text" id="fechaIngreso" name="fechaIngreso" readonly>
+                </div>
+
+                <div class="form-row">
+                    <label for="puestoActual">Puesto Actual:</label>
+                    <input type="text" id="puestoActual" name="puestoActual" readonly>
+                </div>
+
+                <div class="form-row">
+                    <label for="departamento">Departamento/ Área:</label>
+                    <input type="text" id="departamento" name="departamento" readonly>
+                </div>
+            </section>
+
+            <!-- Sección 2: Evaluación para del personal -->
+            <section class="form-section">
+                <h3 class="section-title">2. Evaluación para del personal</h3>
+                
+                <div class="legend-box">
+                    <h4>Leyenda de calificación</h4>
+                    <p><strong>Muy Bueno (4):</strong> Nivel de resultado claramente sobre lo esperado. Importante rendimiento extra en la demostración de este factor.</p>
+                    <p><strong>Bueno (3):</strong> Nivel de resultado que satisface plenamente las expectativas. Alguna falla eventual está compensada por resultados claramente significativos en forma constante.</p>
+                    <p><strong>Razonable (2):</strong> Nivel de resultado aceptable, pero podría ser mejor</p>
+                    <p><strong>Insatisfactorio (1):</strong> Nivel de resultado deficiente y no alcanza los requerimientos mínimos del factor.</p>
+                </div>
+
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>Factor</th>
+                            <th>Descripción</th>
+                            <th>Puntaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Conocimiento del Puesto</strong></td>
+                            <td>Conoce y domina de manera precisa las tareas que se le asignan según su puesto de trabajo, cumpliendo con el logro de los objetivos.</td>
+                            <td><input type="number" name="conocimientoPuesto" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Confiabilidad en el trabajo</strong></td>
+                            <td>Muestra confianza para realizar las labores asignadas.</td>
+                            <td><input type="number" name="confiabilidad" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Entrega oportuna</strong></td>
+                            <td>Entrega el trabajo asignado de manera oportuna y en el tiempo establecido.</td>
+                            <td><input type="number" name="entregaOportuna" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Confidencialidad y seguridad en el manejo de la información</strong></td>
+                            <td>Muestra confidencialidad y seguridad en la administración de la información que utiliza en su trabajo diario.</td>
+                            <td><input type="number" name="confidencialidad" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Responsabilidad</strong></td>
+                            <td>Se identifica como un colaborador responsable en la asistencia, puntualidad y dedicación al trabajo.</td>
+                            <td><input type="number" name="responsabilidad" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Actitud de servicio hacia el cliente interno/externo</strong></td>
+                            <td>Muestra proactividad para brindar atención a los clientes y/o compañeros (internos/externos)</td>
+                            <td><input type="number" name="actitudServicio" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Comunicación</strong></td>
+                            <td>Se comunica de manera asertiva con el equipo de trabajo. (Supervisores, compañeros y/o subalternos)</td>
+                            <td><input type="number" name="comunicacion" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Innovación / Creatividad</strong></td>
+                            <td>Aporta ideas innovadoras para la mejora del servicio.</td>
+                            <td><input type="number" name="innovacion" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Disciplina y Relación con superiores</strong></td>
+                            <td>Trabaja de manera coordinada, ordenada y sistemática de hacer las labores de acuerdo a los requerimientos de los superiores.</td>
+                            <td><input type="number" name="disciplina" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trato y respeto a sus compañeros</strong></td>
+                            <td>Respeta las opiniones de los compañeros, y se dirige de una manera respetuosa hacia ellos.</td>
+                            <td><input type="number" name="trato" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Utiliza los EPP que requiere la labor.</strong></td>
+                            <td>Utiliza de manera adecuada los equipos de protección personal en las áreas que se requiera.</td>
+                            <td><input type="number" name="utilizaEPP" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cuida las herramientas o maquinarias asignadas</strong></td>
+                            <td>Protege y administra los recursos materiales a su cargo.</td>
+                            <td><input type="number" name="cuidaHerramientas" min="1" max="4" step="1" class="score-input" required title="Ingrese un valor entre 1 y 4"></td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="2"><strong>Total:</strong></td>
+                            <td><strong id="puntajeTotal">0</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Sección 3: Resumen de la Evaluación -->
+            <section class="form-section">
+                <h3 class="section-title">3. Resumen de la Evaluación (Para ser completado por el evaluador)</h3>
+                <textarea id="resumen" name="resumen" rows="5" placeholder="Ingrese el resumen de la evaluación..."></textarea>
+            </section>
+
+            <!-- Sección 4: Acciones de Capacitación -->
+            <section class="form-section">
+                <h3 class="section-title">4. Acciones de Capacitación: (Señalar en forma clara y específica la necesidad de capacitación) (Para ser completado por el evaluador)</h3>
+                <textarea id="accionesCapacitacion" name="accionesCapacitacion" rows="5" placeholder="Ingrese las acciones de capacitación necesarias..."></textarea>
+            </section>
+
+            <!-- Sección de Firmas -->
+            <section class="form-section signatures-section">
+                <div class="signature-row">
+                    <div class="signature-box">
+                        <h4>Recursos Humanos</h4>
+                        <div class="form-row">
+                            <label for="fechaRH">Fecha:</label>
+                            <input type="date" id="fechaRH" name="fechaRH">
+                        </div>
+                        <div class="signature-line">
+                            <label>Firma: _______________________________</label>
+                        </div>
+                    </div>
+                    
+                    <div class="signature-box">
+                        <h4>Jefe Inmediato</h4>
+                        <div class="form-row">
+                            <label for="fechaSupervisor">Fecha:</label>
+                            <input type="date" id="fechaSupervisor" name="fechaSupervisor">
+                        </div>
+                        <div class="form-row">
+                            <label for="nombreSupervisor">Nombre Supervisor:</label>
+                            <input type="text" id="nombreSupervisor" name="nombreSupervisor" readonly>
+                        </div>
+                        <div class="signature-line">
+                            <label>Firma: _______________________________</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Botones de Acción -->
+            <div class="form-actions">
+                <button type="button" id="btnGuardar" class="btn btn-primary">Guardar en SharePoint</button>
+                <button type="button" id="btnImprimir" class="btn btn-secondary">Imprimir</button>
+                <button type="button" id="btnLimpiar" class="btn btn-tertiary">Limpiar Formulario</button>
+            </div>
+        </form>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Tropical Paradise Fruits Co. - Todos los derechos reservados</p>
+    </footer>
+
+    <script src="../js/evaluacion.js"></script>
+</body>
+</html>
+
