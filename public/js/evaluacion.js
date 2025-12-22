@@ -1,42 +1,53 @@
 // URL base de la API - Se construye dinámicamente basada en el host actual
 const API_URL = `${window.location.protocol}//${window.location.hostname}:3000/api`;
 
-// Referencias a elementos del DOM
-const btnBuscar = document.getElementById('btnBuscar');
-const btnGuardar = document.getElementById('btnGuardar');
-const btnImprimir = document.getElementById('btnImprimir');
-const btnLimpiar = document.getElementById('btnLimpiar');
-const codigoEmpleadoInput = document.getElementById('codigoEmpleado');
-const formEvaluacion = document.getElementById('formEvaluacion');
-const loadingMsg = document.getElementById('loadingMsg');
-const errorMsg = document.getElementById('errorMsg');
+// Variables globales para elementos del DOM
+let btnBuscar, btnImprimir, btnLimpiar;
+let codigoEmpleadoInput, formEvaluacion, loadingMsg, errorMsg;
+let scoreInputs, puntajeTotalElement;
 
-// Inputs de puntaje
-const scoreInputs = document.querySelectorAll('.score-input');
-const puntajeTotalElement = document.getElementById('puntajeTotal');
+// Inicializar cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', () => {
+    // Referencias a elementos del DOM
+    btnBuscar = document.getElementById('btnBuscar');
+    btnImprimir = document.getElementById('btnImprimir');
+    btnLimpiar = document.getElementById('btnLimpiar');
+    codigoEmpleadoInput = document.getElementById('codigoEmpleado');
+    formEvaluacion = document.getElementById('formEvaluacion');
+    loadingMsg = document.getElementById('loadingMsg');
+    errorMsg = document.getElementById('errorMsg');
 
-// Event Listeners
-btnBuscar.addEventListener('click', buscarEmpleado);
-codigoEmpleadoInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        e.preventDefault();
-        buscarEmpleado();
-    }
-});
+    // Inputs de puntaje
+    scoreInputs = document.querySelectorAll('.score-input');
+    puntajeTotalElement = document.getElementById('puntajeTotal');
 
-scoreInputs.forEach(input => {
-    input.addEventListener('input', function() {
-        validarPuntaje(this);
-        calcularPuntajeTotal();
+    // Event Listeners
+    btnBuscar.addEventListener('click', buscarEmpleado);
+    codigoEmpleadoInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            buscarEmpleado();
+        }
     });
-    input.addEventListener('blur', function() {
-        validarPuntaje(this);
-    });
-});
 
-btnGuardar.addEventListener('click', guardarEvaluacion);
-btnImprimir.addEventListener('click', imprimirFormulario);
-btnLimpiar.addEventListener('click', limpiarFormulario);
+    scoreInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            validarPuntaje(this);
+            calcularPuntajeTotal();
+        });
+        input.addEventListener('blur', function() {
+            validarPuntaje(this);
+        });
+    });
+
+    btnImprimir.addEventListener('click', imprimirFormulario);
+    btnLimpiar.addEventListener('click', limpiarFormulario);
+
+    // Inicializar fechas con la fecha actual
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('fechaRH').value = hoy;
+    document.getElementById('fechaSupervisor').value = hoy;
+});
 
 // Función para validar puntaje
 function validarPuntaje(input) {
@@ -104,16 +115,41 @@ async function buscarEmpleado() {
         loadingMsg.style.display = 'inline';
         errorMsg.style.display = 'none';
 
+        // 1. Buscar datos del empleado
         const response = await fetch(`${API_URL}/empleados/${codigo}`);
         const result = await response.json();
 
+        if (!result.success) {
+            loadingMsg.style.display = 'none';
+            mostrarError(result.message || 'Empleado no encontrado');
+            return;
+        }
+
+        llenarDatosEmpleado(result.data);
+
+        // 2. Buscar si existe una evaluación guardada para este empleado
+        loadingMsg.textContent = 'Buscando evaluación existente...';
+        const evalResponse = await fetch(`${API_URL}/evaluaciones/${codigo}`);
+        const evalResult = await evalResponse.json();
+
         loadingMsg.style.display = 'none';
 
-        if (result.success) {
-            llenarDatosEmpleado(result.data);
+        if (evalResult.success && evalResult.data) {
+            // Encontró evaluación guardada - cargar todos los datos
+            cargarEvaluacionExistente(evalResult.data);
+            mostrarNotificacion('✓ Empleado encontrado. Se cargó evaluación existente del año actual', 'success');
+            
+            // Mostrar botón de solo imprimir
+            mostrarBotonSoloImprimir();
         } else {
-            mostrarError(result.message || 'Empleado no encontrado');
+            // No hay evaluación guardada - formulario en blanco
+            limpiarCamposEvaluacion();
+            mostrarNotificacion('✓ Empleado encontrado. Puede llenar una nueva evaluación', 'success');
+            
+            // Ocultar botón de solo imprimir
+            ocultarBotonSoloImprimir();
         }
+
     } catch (error) {
         loadingMsg.style.display = 'none';
         mostrarError('Error al conectar con el servidor: ' + error.message);
@@ -135,6 +171,70 @@ function llenarDatosEmpleado(data) {
     }
     
     mostrarNotificacion('✓ Empleado encontrado correctamente', 'success');
+}
+
+// Función para cargar evaluación existente en el formulario
+function cargarEvaluacionExistente(eval) {
+    console.log('Cargando evaluación existente:', eval);
+    
+    // Cargar puntajes
+    if (eval.conocimientoPuesto) document.querySelector('input[name="conocimientoPuesto"]').value = eval.conocimientoPuesto;
+    if (eval.confiabilidad) document.querySelector('input[name="confiabilidad"]').value = eval.confiabilidad;
+    if (eval.entregaOportuna) document.querySelector('input[name="entregaOportuna"]').value = eval.entregaOportuna;
+    if (eval.confidencialidad) document.querySelector('input[name="confidencialidad"]').value = eval.confidencialidad;
+    if (eval.responsabilidad) document.querySelector('input[name="responsabilidad"]').value = eval.responsabilidad;
+    if (eval.actitudServicio) document.querySelector('input[name="actitudServicio"]').value = eval.actitudServicio;
+    if (eval.comunicacion) document.querySelector('input[name="comunicacion"]').value = eval.comunicacion;
+    if (eval.innovacion) document.querySelector('input[name="innovacion"]').value = eval.innovacion;
+    if (eval.disciplina) document.querySelector('input[name="disciplina"]').value = eval.disciplina;
+    if (eval.trato) document.querySelector('input[name="trato"]').value = eval.trato;
+    if (eval.utilizaEPP) document.querySelector('input[name="utilizaEPP"]').value = eval.utilizaEPP;
+    if (eval.cuidaHerramientas) document.querySelector('input[name="cuidaHerramientas"]').value = eval.cuidaHerramientas;
+    
+    // Cargar resumen y acciones
+    if (eval.resumen) document.getElementById('resumen').value = eval.resumen;
+    if (eval.accionesCapacitacion) document.getElementById('accionesCapacitacion').value = eval.accionesCapacitacion;
+    
+    // Recalcular puntaje total
+    calcularPuntajeTotal();
+}
+
+// Función para limpiar campos de evaluación
+function limpiarCamposEvaluacion() {
+    scoreInputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('input-error', 'input-success');
+    });
+    document.getElementById('resumen').value = '';
+    document.getElementById('accionesCapacitacion').value = '';
+    puntajeTotalElement.textContent = '0';
+}
+
+// Función para mostrar botón "Solo Imprimir"
+function mostrarBotonSoloImprimir() {
+    let btnSoloImprimir = document.getElementById('btnSoloImprimir');
+    if (!btnSoloImprimir) {
+        // Crear el botón si no existe
+        btnSoloImprimir = document.createElement('button');
+        btnSoloImprimir.type = 'button';
+        btnSoloImprimir.id = 'btnSoloImprimir';
+        btnSoloImprimir.className = 'btn btn-info';
+        btnSoloImprimir.textContent = '🖨️ Solo Imprimir';
+        btnSoloImprimir.addEventListener('click', soloImprimir);
+        
+        // Insertar después del botón "Guardar e Imprimir"
+        const formActions = document.querySelector('.form-actions');
+        formActions.insertBefore(btnSoloImprimir, btnImprimir.nextSibling);
+    }
+    btnSoloImprimir.style.display = 'inline-block';
+}
+
+// Función para ocultar botón "Solo Imprimir"
+function ocultarBotonSoloImprimir() {
+    const btnSoloImprimir = document.getElementById('btnSoloImprimir');
+    if (btnSoloImprimir) {
+        btnSoloImprimir.style.display = 'none';
+    }
 }
 
 // Función para mostrar error
@@ -166,7 +266,7 @@ async function guardarEvaluacion() {
     // Validar que se haya buscado un empleado
     if (!document.getElementById('nombreEmpleado').value) {
         mostrarNotificacion('⚠️ Por favor busque un empleado primero', 'warning');
-        return;
+        return false;
     }
 
     // Validar que todos los campos de puntaje estén llenos y sean válidos
@@ -188,7 +288,7 @@ async function guardarEvaluacion() {
 
     if (!todosCompletos) {
         mostrarNotificacion('⚠️ Complete todos los campos de evaluación con valores entre 1 y 4', 'error');
-        return;
+        return false;
     }
 
     // Recopilar datos del formulario (solo campos que existen en SharePoint)
@@ -224,10 +324,6 @@ async function guardarEvaluacion() {
     console.log('Nombre Supervisor:', evaluacion.nombreSupervisor);
 
     try {
-        btnGuardar.disabled = true;
-        btnGuardar.textContent = 'Guardando...';
-        btnGuardar.classList.add('loading');
-
         const response = await fetch(`${API_URL}/evaluaciones`, {
             method: 'POST',
             headers: {
@@ -256,47 +352,76 @@ async function guardarEvaluacion() {
         mostrarNotificacion('❌ Error al conectar con el servidor: ' + error.message, 'error');
         console.error('Error:', error);
         return false; // Retornar fallo
-    } finally {
-        btnGuardar.disabled = false;
-        btnGuardar.textContent = 'Guardar en SharePoint';
-        btnGuardar.classList.remove('loading');
     }
 }
 
 // Función para imprimir formulario
 async function imprimirFormulario() {
+    console.log('=== BOTÓN IMPRIMIR CLICKEADO ===');
+    
     // Validar que se haya buscado un empleado
     if (!document.getElementById('nombreEmpleado').value) {
+        console.log('Error: No hay empleado buscado');
         mostrarNotificacion('⚠️ Por favor busque un empleado primero', 'warning');
         return;
     }
+    console.log('✓ Empleado encontrado');
 
     // Validar que todos los campos de evaluación estén completos
     const scoreInputs = document.querySelectorAll('.score-input');
     let camposIncompletos = false;
-    scoreInputs.forEach(input => {
-        if (!input.value || input.value === '0') {
+    let camposInvalidos = false;
+    
+    console.log('Validando', scoreInputs.length, 'campos de puntaje...');
+    
+    scoreInputs.forEach((input, index) => {
+        const valor = parseInt(input.value);
+        console.log(`Campo ${index + 1}:`, input.value, '-> parseado:', valor);
+        
+        if (!input.value || input.value.trim() === '') {
             camposIncompletos = true;
+            input.classList.add('input-error');
+            console.log(`  ⚠️ Campo ${index + 1} está vacío`);
+        } else if (isNaN(valor) || valor < 1 || valor > 4) {
+            camposInvalidos = true;
+            input.classList.add('input-error');
+            console.log(`  ⚠️ Campo ${index + 1} tiene valor inválido:`, valor);
+        } else {
+            input.classList.remove('input-error');
+            console.log(`  ✓ Campo ${index + 1} OK`);
         }
     });
 
     if (camposIncompletos) {
-        mostrarNotificacion('⚠️ Complete todos los campos de evaluación antes de guardar/imprimir', 'warning');
+        console.log('Error: Campos incompletos detectados');
+        mostrarNotificacion('⚠️ Complete todos los campos de evaluación (12 factores) antes de guardar/imprimir', 'warning');
         return;
     }
 
+    if (camposInvalidos) {
+        console.log('Error: Campos con valores inválidos detectados');
+        mostrarNotificacion('⚠️ Todos los puntajes deben estar entre 1 y 4', 'warning');
+        return;
+    }
+
+    console.log('✓ Validación completada. Procediendo a guardar...');
+    
     // Primero guardar en SharePoint
     btnImprimir.disabled = true;
     btnImprimir.textContent = 'Guardando...';
     
     const guardadoExitoso = await guardarEvaluacion();
+    console.log('Resultado del guardado:', guardadoExitoso);
     
     if (!guardadoExitoso) {
+        console.log('Error: No se pudo guardar en SharePoint');
         btnImprimir.disabled = false;
         btnImprimir.textContent = 'Guardar e Imprimir';
         return; // Si no se guardó exitosamente, no imprimir
     }
 
+    console.log('✓ Guardado exitoso. Procediendo a imprimir...');
+    
     // Si se guardó exitosamente, proceder a imprimir
     btnImprimir.textContent = 'Imprimiendo...';
     
@@ -335,6 +460,49 @@ async function imprimirFormulario() {
     }, 100);
 }
 
+// Función para solo imprimir (sin guardar)
+async function soloImprimir() {
+    console.log('=== SOLO IMPRIMIR ===');
+    
+    // Validar que haya datos cargados
+    if (!document.getElementById('nombreEmpleado').value) {
+        mostrarNotificacion('⚠️ Por favor busque un empleado primero', 'warning');
+        return;
+    }
+
+    // Ocultar botones y elementos no imprimibles
+    const nav = document.querySelector('.main-nav');
+    const footer = document.querySelector('footer');
+    const formActions = document.querySelector('.form-actions');
+    const searchButton = document.getElementById('btnBuscar');
+    const loadingElement = document.getElementById('loadingMsg');
+    const errorElement = document.getElementById('errorMsg');
+    
+    nav.style.display = 'none';
+    footer.style.display = 'none';
+    formActions.style.display = 'none';
+    searchButton.style.display = 'none';
+    loadingElement.style.display = 'none';
+    errorElement.style.display = 'none';
+
+    // Hacer readonly los inputs de búsqueda
+    codigoEmpleadoInput.style.border = 'none';
+    codigoEmpleadoInput.style.background = 'transparent';
+
+    // Imprimir
+    window.print();
+
+    // Restaurar elementos después de imprimir
+    setTimeout(() => {
+        nav.style.display = 'block';
+        footer.style.display = 'block';
+        formActions.style.display = 'flex';
+        searchButton.style.display = 'inline-block';
+        codigoEmpleadoInput.style.border = '';
+        codigoEmpleadoInput.style.background = '';
+    }, 100);
+}
+
 // Función para limpiar formulario
 function limpiarFormulario() {
     if (confirm('¿Está seguro que desea limpiar el formulario?')) {
@@ -343,10 +511,3 @@ function limpiarFormulario() {
         errorMsg.style.display = 'none';
     }
 }
-
-// Inicializar fechas con la fecha actual
-document.addEventListener('DOMContentLoaded', () => {
-    const hoy = new Date().toISOString().split('T')[0];
-    document.getElementById('fechaRH').value = hoy;
-    document.getElementById('fechaSupervisor').value = hoy;
-});

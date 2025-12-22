@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Botón Imprimir</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            border: 2px solid #333;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .log {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .input-test {
+            padding: 8px;
+            margin: 5px;
+            width: 60px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test del Botón "Guardar e Imprimir"</h1>
+
+    <div class="test-section">
+        <h2>1. Datos del Empleado</h2>
+        <input type="text" id="codigoEmpleado" value="01836" placeholder="Código">
+        <input type="text" id="nombreEmpleado" value="Test Usuario" placeholder="Nombre">
+        <input type="text" id="fechaIngreso" value="01/01/2024">
+        <input type="text" id="puestoActual" value="Desarrollador">
+        <input type="text" id="departamento" value="IT">
+        <input type="text" id="nombreSupervisor" value="Supervisor Test">
+    </div>
+
+    <div class="test-section">
+        <h2>2. Campos de Evaluación (12 factores)</h2>
+        <label>1. Conocimiento del Puesto: <input type="number" class="score-input" name="conocimientoPuesto" min="1" max="4" value="3"></label><br>
+        <label>2. Confiabilidad: <input type="number" class="score-input" name="confiabilidad" min="1" max="4" value="3"></label><br>
+        <label>3. Entrega Oportuna: <input type="number" class="score-input" name="entregaOportuna" min="1" max="4" value="3"></label><br>
+        <label>4. Confidencialidad: <input type="number" class="score-input" name="confidencialidad" min="1" max="4" value="3"></label><br>
+        <label>5. Responsabilidad: <input type="number" class="score-input" name="responsabilidad" min="1" max="4" value="3"></label><br>
+        <label>6. Actitud de Servicio: <input type="number" class="score-input" name="actitudServicio" min="1" max="4" value="3"></label><br>
+        <label>7. Comunicación: <input type="number" class="score-input" name="comunicacion" min="1" max="4" value="3"></label><br>
+        <label>8. Innovación: <input type="number" class="score-input" name="innovacion" min="1" max="4" value="3"></label><br>
+        <label>9. Disciplina: <input type="number" class="score-input" name="disciplina" min="1" max="4" value="3"></label><br>
+        <label>10. Trato: <input type="number" class="score-input" name="trato" min="1" max="4" value="3"></label><br>
+        <label>11. Utiliza EPP: <input type="number" class="score-input" name="utilizaEPP" min="1" max="4" value="3"></label><br>
+        <label>12. Cuida Herramientas: <input type="number" class="score-input" name="cuidaHerramientas" min="1" max="4" value="3"></label><br>
+        <div>Puntaje Total: <span id="puntajeTotal">36</span></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Otros Campos</h2>
+        <textarea id="resumen" placeholder="Resumen">Test resumen</textarea><br>
+        <textarea id="accionesCapacitacion" placeholder="Acciones">Test acciones</textarea>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Botones de Acción</h2>
+        <button type="button" id="btnGuardar" class="btn btn-primary">Guardar en SharePoint</button>
+        <button type="button" id="btnImprimir" class="btn btn-secondary">Guardar e Imprimir</button>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Console Log</h2>
+        <div class="log" id="consoleLog"></div>
+        <button onclick="clearLog()">Limpiar Log</button>
+    </div>
+
+    <script>
+        // Capturar console.log
+        const logDiv = document.getElementById('consoleLog');
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            logDiv.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        };
+
+        function clearLog() {
+            logDiv.innerHTML = '';
+        }
+
+        // Cargar el script original
+        console.log('Cargando evaluacion.js...');
+    </script>
+    <script src="/js/evaluacion.js"></script>
+    <script>
+        // Verificar después de cargar
+        setTimeout(() => {
+            console.log('===== VERIFICACIÓN DEL DOM =====');
+            console.log('btnImprimir existe?', document.getElementById('btnImprimir') !== null);
+            console.log('btnGuardar existe?', document.getElementById('btnGuardar') !== null);
+            console.log('scoreInputs count:', document.querySelectorAll('.score-input').length);
+            console.log('nombreEmpleado value:', document.getElementById('nombreEmpleado').value);
+            console.log('=============================');
+        }, 1000);
+    </script>
+</body>
+</html>

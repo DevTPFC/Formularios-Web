@@ -590,6 +590,17 @@ textarea::placeholder {
     box-shadow: 0 8px 25px rgba(149, 165, 166, 0.4);
 }
 
+.btn-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    color: white;
+    display: none; /* Oculto por defecto, se muestra solo cuando hay evaluación cargada */
+}
+
+.btn-info:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(23, 162, 184, 0.4);
+}
+
 .btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;

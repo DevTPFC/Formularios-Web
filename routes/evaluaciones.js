@@ -1,6 +1,37 @@
 const express = require('express');
 const router = express.Router();
-const { guardarEnSharePoint } = require('../config/sharepoint');
+const { guardarEnSharePoint, obtenerEvaluacion } = require('../config/sharepoint');
+
+// Obtener evaluación existente por código de empleado
+router.get('/:codigoEmpleado', async (req, res) => {
+    try {
+        const { codigoEmpleado } = req.params;
+        
+        console.log('\n=== BUSCANDO EVALUACIÓN EXISTENTE ===');
+        console.log('Código empleado:', codigoEmpleado);
+        
+        const evaluacion = await obtenerEvaluacion(codigoEmpleado);
+        
+        if (evaluacion) {
+            res.json({
+                success: true,
+                message: 'Evaluación encontrada',
+                data: evaluacion
+            });
+        } else {
+            res.json({
+                success: false,
+                message: 'No se encontró evaluación para este empleado en el año actual'
+            });
+        }
+    } catch (error) {
+        console.error('Error buscando evaluación:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al buscar evaluación: ' + error.message
+        });
+    }
+});
 
 // Guardar evaluación
 router.post('/', async (req, res) => {

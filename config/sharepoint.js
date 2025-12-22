@@ -168,6 +168,89 @@ async function guardarEnSharePoint(datos) {
     }
 }
 
+// Obtener evaluación existente por código de empleado
+async function obtenerEvaluacion(codigoEmpleado) {
+    try {
+        console.log('=== BUSCANDO EVALUACIÓN EXISTENTE ===');
+        console.log('Código empleado:', codigoEmpleado);
+        
+        const accessToken = await obtenerTokenMicrosoftGraph();
+        const siteId = process.env.SHAREPOINT_SITE_ID;
+        const listId = process.env.SHAREPOINT_LIST_ID;
+        
+        if (!siteId || !listId) {
+            throw new Error('Falta SHAREPOINT_SITE_ID o SHAREPOINT_LIST_ID en .env');
+        }
+        
+        const añoActual = new Date().getFullYear();
+        const filterUrl = `https://graph.microsoft.com/v1.0/sites/${siteId}/lists/${listId}/items?$expand=fields&$filter=fields/CodigoEmpleado eq '${codigoEmpleado}'`;
+        
+        const response = await axios.get(filterUrl, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'HonorNonIndexedQueriesWarningMayFailRandomly'
+            }
+        });
+        
+        if (response.data.value && response.data.value.length > 0) {
+            // Filtrar por año actual
+            const evaluacionesEsteAño = response.data.value.filter(item => {
+                if (!item.fields) return false;
+                
+                if (item.fields.FechaEvaluacion) {
+                    const fechaEval = new Date(item.fields.FechaEvaluacion);
+                    if (fechaEval.getFullYear() === añoActual) return true;
+                }
+                
+                if (item.fields.Title && item.fields.Title.includes(`Evaluación ${añoActual}`)) {
+                    return true;
+                }
+                
+                return false;
+            });
+            
+            if (evaluacionesEsteAño.length > 0) {
+                const item = evaluacionesEsteAño[0].fields;
+                console.log('✓ Evaluación encontrada:', item.Title);
+                
+                // Convertir formato de SharePoint a formato del formulario
+                return {
+                    codigoEmpleado: item.CodigoEmpleado,
+                    nombreEmpleado: item.NombreEmpleado,
+                    fechaIngreso: item.FechaIngreso,
+                    puestoActual: item.PuestoActual,
+                    departamento: item.Departamento,
+                    conocimientoPuesto: item.ConocimientoPuesto,
+                    confiabilidad: item.Confiabilidad,
+                    entregaOportuna: item.EntregaOportuna,
+                    confidencialidad: item.Confidencialidad,
+                    responsabilidad: item.Responsabilidad,
+                    actitudServicio: item.ActitudServicio,
+                    comunicacion: item.Comunicacion,
+                    innovacion: item.Innovacion,
+                    disciplina: item.Disciplina,
+                    trato: item.Trato,
+                    utilizaEPP: item.UtilizaEPP,
+                    cuidaHerramientas: item.CuidaHerramientas,
+                    puntajeTotal: item.PuntajeTotal,
+                    resumen: item.Resumen,
+                    accionesCapacitacion: item.AccionesCapacitacion,
+                    nombreSupervisor: item.NombreSupervisor
+                };
+            }
+        }
+        
+        console.log('No se encontró evaluación para este año');
+        return null;
+        
+    } catch (error) {
+        console.error('Error obteniendo evaluación:', error);
+        throw error;
+    }
+}
+
 module.exports = {
-    guardarEnSharePoint
+    guardarEnSharePoint,
+    obtenerEvaluacion
 };
