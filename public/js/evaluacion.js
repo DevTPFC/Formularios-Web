@@ -74,11 +74,21 @@ function mostrarNotificacion(mensaje, tipo = 'info') {
     // Mostrar con animación
     setTimeout(() => notificacion.classList.add('show'), 10);
     
-    // Ocultar después de 3 segundos
+    // Duración según el tipo y longitud del mensaje
+    let duracion = 3000; // Por defecto 3 segundos
+    
+    // Si es un mensaje de error o warning y es largo, darle más tiempo
+    if ((tipo === 'error' || tipo === 'warning') && mensaje.length > 50) {
+        duracion = 8000; // 8 segundos para mensajes largos de error/warning
+    } else if (tipo === 'error' || tipo === 'warning') {
+        duracion = 5000; // 5 segundos para errores/warnings cortos
+    }
+    
+    // Ocultar después del tiempo calculado
     setTimeout(() => {
         notificacion.classList.remove('show');
         setTimeout(() => notificacion.remove(), 300);
-    }, 3000);
+    }, duracion);
 }
 
 // Función para buscar empleado
@@ -230,19 +240,22 @@ async function guardarEvaluacion() {
 
         if (result.success) {
             mostrarNotificacion('✓ Evaluación guardada exitosamente en SharePoint', 'success');
-            // Opcional: limpiar formulario después de guardar
-            // limpiarFormulario();
+            return true; // Retornar éxito
         } else {
             // Mostrar mensaje de error más específico
-            if (result.message.includes('tenant') || result.message.includes('Azure')) {
+            if (result.message.includes('Ya existe una evaluación')) {
+                mostrarNotificacion('⚠️ ' + result.message, 'warning');
+            } else if (result.message.includes('tenant') || result.message.includes('Azure')) {
                 mostrarNotificacion('⚠️ Configuración de SharePoint incompleta. Contacte al administrador.', 'warning');
             } else {
                 mostrarNotificacion('❌ Error al guardar: ' + result.message, 'error');
             }
+            return false; // Retornar fallo
         }
     } catch (error) {
         mostrarNotificacion('❌ Error al conectar con el servidor: ' + error.message, 'error');
         console.error('Error:', error);
+        return false; // Retornar fallo
     } finally {
         btnGuardar.disabled = false;
         btnGuardar.textContent = 'Guardar en SharePoint';
@@ -251,13 +264,42 @@ async function guardarEvaluacion() {
 }
 
 // Función para imprimir formulario
-function imprimirFormulario() {
+async function imprimirFormulario() {
     // Validar que se haya buscado un empleado
     if (!document.getElementById('nombreEmpleado').value) {
         mostrarNotificacion('⚠️ Por favor busque un empleado primero', 'warning');
         return;
     }
 
+    // Validar que todos los campos de evaluación estén completos
+    const scoreInputs = document.querySelectorAll('.score-input');
+    let camposIncompletos = false;
+    scoreInputs.forEach(input => {
+        if (!input.value || input.value === '0') {
+            camposIncompletos = true;
+        }
+    });
+
+    if (camposIncompletos) {
+        mostrarNotificacion('⚠️ Complete todos los campos de evaluación antes de guardar/imprimir', 'warning');
+        return;
+    }
+
+    // Primero guardar en SharePoint
+    btnImprimir.disabled = true;
+    btnImprimir.textContent = 'Guardando...';
+    
+    const guardadoExitoso = await guardarEvaluacion();
+    
+    if (!guardadoExitoso) {
+        btnImprimir.disabled = false;
+        btnImprimir.textContent = 'Guardar e Imprimir';
+        return; // Si no se guardó exitosamente, no imprimir
+    }
+
+    // Si se guardó exitosamente, proceder a imprimir
+    btnImprimir.textContent = 'Imprimiendo...';
+    
     // Ocultar botones y elementos no imprimibles antes de imprimir
     const nav = document.querySelector('.main-nav');
     const footer = document.querySelector('footer');
@@ -288,6 +330,8 @@ function imprimirFormulario() {
         searchButton.style.display = 'inline-block';
         codigoEmpleadoInput.style.border = '';
         codigoEmpleadoInput.style.background = '';
+        btnImprimir.disabled = false;
+        btnImprimir.textContent = 'Guardar e Imprimir';
     }, 100);
 }
 

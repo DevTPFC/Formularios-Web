@@ -53,38 +53,43 @@ async function guardarEnSharePoint(datos) {
         
         console.log('Verificando duplicados para:', datos.codigoEmpleado, 'en año:', añoActual);
         
-        try {
-            const checkResponse = await axios.get(filterUrl, {
-                headers: {
-                    'Authorization': `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
+        // Verificación de duplicados con header especial para campos no indexados
+        const checkResponse = await axios.get(filterUrl, {
+            headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'HonorNonIndexedQueriesWarningMayFailRandomly'
+            }
+        });
+        
+        if (checkResponse.data.value && checkResponse.data.value.length > 0) {
+            // Filtrar por año en el código - verificar tanto FechaEvaluacion como Title
+            const evaluacionesEsteAño = checkResponse.data.value.filter(item => {
+                if (!item.fields) return false;
+                
+                // Verificar por FechaEvaluacion
+                if (item.fields.FechaEvaluacion) {
+                    const fechaEval = new Date(item.fields.FechaEvaluacion);
+                    if (fechaEval.getFullYear() === añoActual) {
+                        return true;
+                    }
                 }
+                
+                // Verificar por Title (formato: "Evaluación 2025 - Nombre")
+                if (item.fields.Title && item.fields.Title.includes(`Evaluación ${añoActual}`)) {
+                    return true;
+                }
+                
+                return false;
             });
             
-            if (checkResponse.data.value && checkResponse.data.value.length > 0) {
-                // Filtrar por año en el código
-                const evaluacionesEsteAño = checkResponse.data.value.filter(item => {
-                    if (item.fields && item.fields.FechaEvaluacion) {
-                        const fechaEval = new Date(item.fields.FechaEvaluacion);
-                        return fechaEval.getFullYear() === añoActual;
-                    }
-                    return false;
-                });
-                
-                if (evaluacionesEsteAño.length > 0) {
-                    const existente = evaluacionesEsteAño[0];
-                    console.log(`⚠️ Ya existe una evaluación para ${datos.codigoEmpleado} en ${añoActual} (ID: ${existente.id})`);
-                    throw new Error(`Ya existe una evaluación para el empleado ${datos.nombreEmpleado} en el año ${añoActual}. Por favor edite la evaluación existente o elimínela antes de crear una nueva.`);
-                }
+            if (evaluacionesEsteAño.length > 0) {
+                const existente = evaluacionesEsteAño[0];
+                console.log(`⚠️ DUPLICADO DETECTADO: Ya existe evaluación para ${datos.codigoEmpleado} en ${añoActual} (ID: ${existente.id})`);
+                throw new Error(`Ya existe una evaluación para el empleado ${datos.nombreEmpleado} en el año ${añoActual}. No se permiten evaluaciones duplicadas en el mismo año.`);
             }
-            console.log('✓ No se encontraron duplicados');
-        } catch (error) {
-            if (error.message.includes('Ya existe una evaluación')) {
-                throw error;
-            }
-            // Si falla la búsqueda por otro motivo, continuar
-            console.log('⚠️ Error verificando duplicados (se continuará):', error.message);
         }
+        console.log('✓ No se encontraron duplicados - OK para guardar');
         
         // Calcular puntaje total
         const puntajeTotal = [

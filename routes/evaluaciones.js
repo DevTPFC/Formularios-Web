@@ -36,7 +36,15 @@ router.post('/', async (req, res) => {
         console.error('Error guardando evaluación:', error);
         
         // Mensajes de error más específicos
-        let mensaje = 'Error al guardar evaluación en SharePoint';
+        let mensaje = error.message;
+        
+        // Si es un error de duplicado, usar el mensaje tal cual
+        if (error.message.includes('Ya existe una evaluación')) {
+            return res.status(409).json({ // 409 Conflict
+                success: false,
+                message: error.message
+            });
+        }
         
         if (error.message.includes('Azure AD') || error.message.includes('no configurado')) {
             mensaje = 'SharePoint no está configurado correctamente. Consulte con el administrador.';
